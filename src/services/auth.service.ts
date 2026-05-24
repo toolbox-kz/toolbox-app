@@ -5,6 +5,7 @@ import { api } from "./api";
 export type AuthCredentials = {
   phone: string;
   password: string;
+  code?: string;
 };
 
 export type User = {
@@ -95,6 +96,21 @@ export const register = async (payload: AuthCredentials) => {
     return { token, user };
   } catch (error) {
     throw new Error(getErrorMessage(error, "Не удалось завершить регистрацию"));
+  }
+};
+
+export const resetPassword = async (payload: AuthCredentials) => {
+  try {
+    const response = await api.post<AuthResponse>("/auth/reset-password", payload);
+    const normalized = normalizeAuthResponse(response.data);
+    const token = extractToken(normalized);
+    const user = normalizeUser(normalized);
+
+    await saveToken(token);
+
+    return { token, user };
+  } catch (error) {
+    throw new Error(getErrorMessage(error, "Не удалось восстановить пароль"));
   }
 };
 

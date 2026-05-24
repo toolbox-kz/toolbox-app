@@ -4,8 +4,10 @@ import {
   StyleProp,
   StyleSheet,
   Text,
+  View,
   ViewStyle,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { colors } from "../constants";
 
@@ -16,6 +18,7 @@ type AppButtonProps = {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   variant?: "primary" | "secondary" | "ghost";
+  iconRight?: keyof typeof Ionicons.glyphMap;
 };
 
 export function AppButton({
@@ -25,6 +28,7 @@ export function AppButton({
   disabled = false,
   style,
   variant = "primary",
+  iconRight,
 }: AppButtonProps) {
   const isDisabled = disabled || loading;
 
@@ -44,9 +48,16 @@ export function AppButton({
       {loading ? (
         <ActivityIndicator color={colors.buttonText} />
       ) : (
-        <Text style={[styles.title, variant === "ghost" && styles.ghostTitle]}>
-          {title}
-        </Text>
+        <View style={styles.content}>
+          <Text style={[styles.title, variant === "ghost" && styles.ghostTitle]}>{title}</Text>
+          {!!iconRight && (
+            <Ionicons
+              name={iconRight}
+              size={18}
+              color={variant === "ghost" ? colors.textSecondary : colors.buttonText}
+            />
+          )}
+        </View>
       )}
     </Pressable>
   );
@@ -54,8 +65,8 @@ export function AppButton({
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 56,
-    borderRadius: 18,
+    minHeight: 46,
+    borderRadius: 5,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
@@ -79,10 +90,21 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.buttonText,
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "800",
+    letterSpacing: 0,
+    textTransform: "uppercase",
   },
   ghostTitle: {
     color: colors.textSecondary,
+    fontSize: 14,
+    fontWeight: "500",
+    textTransform: "none",
+  },
+  content: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
   },
 });

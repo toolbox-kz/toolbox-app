@@ -7,6 +7,7 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "rea
 
 import { colors } from "../constants";
 import { useAuth } from "../context/AuthContext";
+import { ForgotPasswordScreen } from "../screens/auth/ForgotPasswordScreen/ForgotPasswordScreen";
 import { LoginScreen } from "../screens/auth/LoginScreen/LoginScreen";
 import { RegisterScreen } from "../screens/auth/RegisterScreen/RegisterScreen";
 import { VerifyCodeScreen } from "../screens/auth/VerifyCodeScreen/VerifyCodeScreen";
@@ -147,17 +148,22 @@ export function AppNavigator() {
         <RootStack.Screen
           name="Login"
           component={LoginScreen}
-          options={{ title: "Вход", presentation: "modal" }}
+          options={{ headerShown: false, presentation: "modal" }}
         />
         <RootStack.Screen
           name="Register"
           component={RegisterScreen}
-          options={{ title: "Регистрация", presentation: "modal" }}
+          options={{ headerShown: false, presentation: "modal" }}
+        />
+        <RootStack.Screen
+          name="ForgotPassword"
+          component={ForgotPasswordScreen}
+          options={{ headerShown: false, presentation: "modal" }}
         />
         <RootStack.Screen
           name="VerifyCode"
           component={VerifyCodeScreen}
-          options={{ title: "Подтверждение", presentation: "modal" }}
+          options={{ headerShown: false, presentation: "modal" }}
         />
       </RootStack.Navigator>
 

@@ -1,12 +1,13 @@
 import { PropsWithChildren, createContext, useContext, useEffect, useMemo, useState } from "react";
 
-import { getCurrentUser, login, register } from "../services/auth.service";
+import { getCurrentUser, login, register, resetPassword } from "../services/auth.service";
 import { setUnauthorizedHandler } from "../services/api";
 import { getToken, removeToken } from "../storage/tokenStorage";
 
 type LoginPayload = {
   phone: string;
   password: string;
+  code?: string;
 };
 
 type User = {
@@ -21,6 +22,7 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   signIn: (payload: LoginPayload) => Promise<void>;
   signUp: (payload: LoginPayload) => Promise<void>;
+  resetPassword: (payload: LoginPayload) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -79,6 +81,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
       },
       signUp: async (payload) => {
         const session = await register(payload);
+        setToken(session.token);
+        setUser(session.user);
+      },
+      resetPassword: async (payload) => {
+        const session = await resetPassword(payload);
         setToken(session.token);
         setUser(session.user);
       },
