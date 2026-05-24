@@ -14,7 +14,11 @@ export type RootStackParamList = {
   Register: {
     redirectToTab?: keyof MainTabParamList;
   } | undefined;
+  ForgotPassword: {
+    redirectToTab?: keyof MainTabParamList;
+  } | undefined;
   VerifyCode: {
+    mode: "login" | "register" | "reset-password";
     phone: string;
     password: string;
     redirectToTab?: keyof MainTabParamList;

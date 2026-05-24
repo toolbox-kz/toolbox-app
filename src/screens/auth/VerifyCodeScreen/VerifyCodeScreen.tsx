@@ -1,13 +1,15 @@
+import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 
 import { AppButton } from "../../../components/AppButton";
-import { useAuth } from "../../../context/AuthContext";
 import { colors } from "../../../constants";
+import { useAuth } from "../../../context/AuthContext";
 import { RootStackParamList } from "../../../navigation/types";
 import { getErrorMessage } from "../../../utils/errors";
 import { ScreenContainer } from "../../shared/ScreenContainer/ScreenContainer";
+import { AuthLogo } from "../components/AuthLogo";
 import { styles } from "./styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "VerifyCode">;
@@ -15,8 +17,16 @@ type Props = NativeStackScreenProps<RootStackParamList, "VerifyCode">;
 const CODE_LENGTH = 4;
 const DEMO_VERIFICATION_CODE = "1234";
 
+const maskPhone = (phone: string) => {
+  const digits = phone.replace(/\D/g, "");
+  const lastTwo = digits.slice(-2).padStart(2, "0");
+  const first = digits.slice(1, 4) || "999";
+
+  return `+7 (${first}) •••-••-${lastTwo}`;
+};
+
 export function VerifyCodeScreen({ navigation, route }: Props) {
-  const { signUp } = useAuth();
+  const { signIn, signUp, resetPassword } = useAuth();
   const inputsRef = useRef<Array<TextInput | null>>([]);
   const [digits, setDigits] = useState<string[]>(Array.from({ length: CODE_LENGTH }, () => ""));
   const [isLoading, setIsLoading] = useState(false);
@@ -24,6 +34,32 @@ export function VerifyCodeScreen({ navigation, route }: Props) {
 
   const code = digits.join("");
   const isDisabled = code.length !== CODE_LENGTH;
+
+  const titleByMode = {
+    login: "Подтверждение номера",
+    register: "Подтверждение номера",
+    "reset-password": "Сброс пароля",
+  } satisfies Record<typeof route.params.mode, string>;
+
+  const subtitleByMode = {
+    login: "Подтверждение доступа к аккаунту",
+    register: "Код подтверждения регистрации",
+    "reset-password": "Подтверждение восстановления доступа",
+  } satisfies Record<typeof route.params.mode, string>;
+
+  const handleSuccessNavigation = () => {
+    navigation.reset({
+      index: 0,
+      routes: [
+        {
+          name: "MainTabs",
+          params: route.params.redirectToTab
+            ? { screen: route.params.redirectToTab }
+            : { screen: "Profile" },
+        },
+      ],
+    });
+  };
 
   const handleConfirm = async (submittedCode = code) => {
     if (isLoading) {
@@ -39,32 +75,33 @@ export function VerifyCodeScreen({ navigation, route }: Props) {
     setError("");
 
     try {
-      if (!/^\d{4}$/.test(submittedCode.trim())) {
+      const normalizedCode = submittedCode.trim();
+
+      if (!/^\d{4}$/.test(normalizedCode)) {
         throw new Error("Введите корректный 4-значный код");
       }
 
-      if (submittedCode.trim() !== DEMO_VERIFICATION_CODE) {
+      if (normalizedCode !== DEMO_VERIFICATION_CODE) {
         throw new Error("Неверный код подтверждения. Используйте код 1234");
       }
 
-      await signUp({
+      const payload = {
         phone: route.params.phone,
         password: route.params.password,
-      });
+        code: normalizedCode,
+      };
 
-      navigation.reset({
-        index: 0,
-        routes: [
-          {
-            name: "MainTabs",
-            params: route.params.redirectToTab
-              ? { screen: route.params.redirectToTab }
-              : { screen: "Profile" },
-          },
-        ],
-      });
-    } catch (registerError) {
-      setError(getErrorMessage(registerError, "Не удалось завершить регистрацию"));
+      if (route.params.mode === "register") {
+        await signUp(payload);
+      } else if (route.params.mode === "reset-password") {
+        await resetPassword(payload);
+      } else {
+        await signIn(payload);
+      }
+
+      handleSuccessNavigation();
+    } catch (authError) {
+      setError(getErrorMessage(authError, "Не удалось подтвердить код"));
     } finally {
       setIsLoading(false);
     }
@@ -104,55 +141,64 @@ export function VerifyCodeScreen({ navigation, route }: Props) {
 
   return (
     <ScreenContainer scrollable contentStyle={styles.content}>
-      <View style={styles.top}>
-        <View style={styles.heading}>
-          <Text style={styles.title}>Подтверждение номера</Text>
-          <Text style={styles.subtitle}>
-            Введите 4-значный код, чтобы завершить регистрацию и перейти в профиль.
-          </Text>
-        </View>
+      <AuthLogo />
 
-        <View style={styles.infoCard}>
-          <Text style={styles.infoLabel}>Номер телефона</Text>
-          <Text style={styles.infoValue}>{route.params.phone}</Text>
+      <View style={styles.hero}>
+        <View style={styles.heroOverlay} />
+        <View style={styles.heroMark}>
+          <Ionicons name="shield-checkmark" size={24} color={colors.brandDark} />
         </View>
-
-        <View style={styles.form}>
-          <View style={styles.formHeader}>
-            <Text style={styles.formLabel}>Код подтверждения</Text>
-            <Text style={styles.formHint}>4 цифры</Text>
-          </View>
-          <View style={styles.codeRow}>
-            {digits.map((digit, index) => (
-              <TextInput
-                key={index}
-                ref={(ref) => {
-                  inputsRef.current[index] = ref;
-                }}
-                value={digit}
-                onChangeText={(value) => handleChangeDigit(index, value)}
-                onKeyPress={({ nativeEvent }) => handleKeyPress(index, nativeEvent.key)}
-                style={[styles.codeInput, !!error && styles.codeInputError]}
-                keyboardType="number-pad"
-                textContentType="oneTimeCode"
-                returnKeyType={index === CODE_LENGTH - 1 ? "done" : "next"}
-                maxLength={1}
-                autoFocus={index === 0}
-                selectionColor={colors.textPrimary}
-              />
-            ))}
-          </View>
-          {!!error && <Text style={styles.error}>{error}</Text>}
-        </View>
+        <Text style={styles.heroTitle}>Безопасность</Text>
+        <Text style={styles.heroText}>{subtitleByMode[route.params.mode]}</Text>
       </View>
 
-      <View style={styles.bottom}>
+      <View style={styles.card}>
+        <Text style={styles.title}>{titleByMode[route.params.mode]}</Text>
+        <Text style={styles.subtitle}>Код отправлен на номер {maskPhone(route.params.phone)}</Text>
+
+        <View style={styles.codeRow}>
+          {digits.map((digit, index) => (
+            <TextInput
+              key={index}
+              ref={(ref) => {
+                inputsRef.current[index] = ref;
+              }}
+              value={digit}
+              onChangeText={(value) => handleChangeDigit(index, value)}
+              onKeyPress={({ nativeEvent }) => handleKeyPress(index, nativeEvent.key)}
+              style={[styles.codeInput, !!error && styles.codeInputError]}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              returnKeyType={index === CODE_LENGTH - 1 ? "done" : "next"}
+              maxLength={1}
+              autoFocus={index === 0}
+              scrollEnabled={false}
+              selectionColor={colors.textPrimary}
+            />
+          ))}
+        </View>
+        {!!error && <Text style={styles.error}>{error}</Text>}
+
         <AppButton
           title="Подтвердить"
+          iconRight="chevron-forward"
           loading={isLoading}
           disabled={isDisabled}
           onPress={() => void handleConfirm()}
         />
+
+        <View style={styles.resendBlock}>
+          <Text style={styles.resendMuted}>Не получили код?</Text>
+          <Text style={styles.resendText}>Отправить код повторно (00:00)</Text>
+        </View>
+      </View>
+
+      <View style={styles.notice}>
+        <Ionicons name="information-circle-outline" size={18} color={colors.textSecondary} />
+        <Text style={styles.noticeText}>
+          Если SMS не приходит в течение 5 минут, убедитесь, что телефон находится в зоне действия сети,
+          или свяжитесь с поддержкой ToolBox.
+        </Text>
       </View>
     </ScreenContainer>
   );

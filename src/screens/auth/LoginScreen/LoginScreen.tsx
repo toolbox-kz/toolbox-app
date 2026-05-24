@@ -4,27 +4,42 @@ import { Text, View } from "react-native";
 
 import { AppButton } from "../../../components/AppButton";
 import { AppInput } from "../../../components/AppInput";
-import { useAuth } from "../../../context/AuthContext";
 import { RootStackParamList } from "../../../navigation/types";
-import { getErrorMessage } from "../../../utils/errors";
-import { isValidPhone, normalizePhone } from "../../../utils/phone";
+import {
+  PHONE_INPUT_MAX_LENGTH,
+  PHONE_INPUT_PREFIX,
+  formatPhoneInput,
+  isValidPhone,
+  normalizePhone,
+} from "../../../utils/phone";
 import { ScreenContainer } from "../../shared/ScreenContainer/ScreenContainer";
+import { AuthFooter } from "../components/AuthFooter";
+import { AuthLogo } from "../components/AuthLogo";
 import { styles } from "./styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
 export function LoginScreen({ navigation, route }: Props) {
-  const { signIn } = useAuth();
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(PHONE_INPUT_PREFIX);
   const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const isDisabled = !phone.trim() || !password.trim();
+  const isPhoneValid = isValidPhone(phone);
+  const isDisabled = !isPhoneValid || !password.trim();
 
-  const handleLogin = async () => {
-    if (isDisabled) {
-      setError("Заполните номер телефона и пароль");
+  const handlePhoneChange = (value: string) => {
+    setPhone(formatPhoneInput(value));
+    setError("");
+  };
+
+  const handleLogin = () => {
+    if (!isPhoneValid) {
+      setError("Введите номер в формате +7 777 777 77 77");
+      return;
+    }
+
+    if (!password.trim()) {
+      setError("Введите пароль");
       return;
     }
 
@@ -40,90 +55,84 @@ export function LoginScreen({ navigation, route }: Props) {
       return;
     }
 
-
-
-
-    setIsLoading(true);
     setError("");
-
-    try {
-      await signIn({
-        phone: normalizedPhone,
-        password: password.trim(),
-      });
-
-      navigation.reset({
-        index: 0,
-        routes: [
-          {
-            name: "MainTabs",
-            params: route.params?.redirectToTab
-              ? { screen: route.params.redirectToTab }
-              : { screen: "Profile" },
-          },
-        ],
-      });
-    } catch (loginError) {
-      setError(getErrorMessage(loginError, "Не удалось выполнить вход"));
-    } finally {
-      setIsLoading(false);
-    }
+    navigation.navigate("VerifyCode", {
+      mode: "login",
+      phone: normalizedPhone,
+      password: password.trim(),
+      redirectToTab: route.params?.redirectToTab,
+    });
   };
 
-
-  
   return (
     <ScreenContainer scrollable contentStyle={styles.content}>
-      <View style={styles.top}>
-        <View style={styles.heading}>
-          <Text style={styles.title}>Вход в аккаунт</Text>
-        </View>
+      <AuthLogo />
+
+      <View style={styles.card}>
+        <Text style={styles.title}>Авторизация{"\n"}(SMS)</Text>
+        <Text style={styles.subtitle}>
+          Войдите по номеру телефона, чтобы получить доступ к профессиональному инструменту
+        </Text>
 
         <View style={styles.form}>
           <AppInput
             label="Номер телефона"
-            placeholder="+7 700 000 00 00"
+            placeholder="+7 700 043 43 43"
             value={phone}
-            onChangeText={setPhone}
+            onChangeText={handlePhoneChange}
+            leftIcon="call-outline"
             keyboardType="phone-pad"
+            maxLength={PHONE_INPUT_MAX_LENGTH}
             autoCapitalize="none"
             autoCorrect={false}
             textContentType="telephoneNumber"
           />
           <AppInput
-            label="Пароль"
-            hint="Минимум 8 символов"
-            placeholder="Введите пароль"
+            label="Password"
+            hint="Забыли пароль?"
+            onHintPress={() =>
+              navigation.navigate("ForgotPassword", {
+                redirectToTab: route.params?.redirectToTab,
+              })
+            }
+            placeholder="••••••••"
             value={password}
             onChangeText={setPassword}
+            leftIcon="lock-closed-outline"
             secureTextEntry
             autoCapitalize="none"
             autoCorrect={false}
             textContentType="password"
             returnKeyType="done"
-            onSubmitEditing={() => void handleLogin()}
+            onSubmitEditing={handleLogin}
           />
           {!!error && <Text style={styles.error}>{error}</Text>}
         </View>
-      </View>
 
-      <View style={styles.bottom}>
         <AppButton
           title="Войти"
-          loading={isLoading}
+          iconRight="log-in-outline"
           disabled={isDisabled}
-          onPress={() => void handleLogin()}
+          onPress={handleLogin}
         />
-        <AppButton
-          title="Нет аккаунта? Регистрация"
-          variant="ghost"
-          onPress={() =>
-            navigation.replace("Register", {
-              redirectToTab: route.params?.redirectToTab,
-            })
-          }
-        />
+
+        <View style={styles.cardDivider} />
+        <Text style={styles.switchText}>
+          Еще нет аккаунта?{" "}
+          <Text
+            style={styles.switchLink}
+            onPress={() =>
+              navigation.replace("Register", {
+                redirectToTab: route.params?.redirectToTab,
+              })
+            }
+          >
+            Зарегистрироваться
+          </Text>
+        </Text>
       </View>
+
+      <AuthFooter />
     </ScreenContainer>
   );
 }

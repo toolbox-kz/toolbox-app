@@ -5,37 +5,52 @@ import { colors } from "../../../constants";
 export const styles = StyleSheet.create({
   content: {
     justifyContent: "space-between",
-    gap: 24,
-    paddingBottom: 20,
+    gap: 20,
+    paddingBottom: 28,
   },
-  top: {
-    gap: 28,
-    paddingTop: 12,
-  },
-  heading: {
-    gap: 10,
+  card: {
+    borderRadius: 8,
+    paddingHorizontal: 26,
+    paddingTop: 28,
+    paddingBottom: 24,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 18,
   },
   title: {
     color: colors.textPrimary,
-    fontSize: 30,
-    fontWeight: "700",
+    fontSize: 28,
+    lineHeight: 32,
+    fontWeight: "800",
   },
   subtitle: {
     color: colors.textSecondary,
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 21,
   },
   form: {
-    gap: 18,
+    gap: 15,
+    paddingTop: 8,
   },
   error: {
     color: colors.danger,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 13,
+    lineHeight: 18,
   },
-  bottom: {
-    gap: 10,
-    paddingTop: 16,
-    paddingBottom: 8,
+  cardDivider: {
+    height: 1,
+    backgroundColor: colors.divider,
+    marginTop: 8,
+  },
+  switchText: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: "center",
+  },
+  switchLink: {
+    color: colors.brand,
+    fontWeight: "700",
   },
 });
