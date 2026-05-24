@@ -86,6 +86,7 @@ export function RegisterScreen({ navigation, route }: Props) {
       mode: "register",
       phone: normalizedPhone,
       password: password.trim(),
+      fullName: fullName.trim(),
       redirectToTab: route.params?.redirectToTab,
     });
   };

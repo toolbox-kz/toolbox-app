@@ -11,6 +11,7 @@ import { ForgotPasswordScreen } from "../screens/auth/ForgotPasswordScreen/Forgo
 import { LoginScreen } from "../screens/auth/LoginScreen/LoginScreen";
 import { RegisterScreen } from "../screens/auth/RegisterScreen/RegisterScreen";
 import { VerifyCodeScreen } from "../screens/auth/VerifyCodeScreen/VerifyCodeScreen";
+import { PersonalDataScreen } from "../screens/profile/PersonalDataScreen/PersonalDataScreen";
 import { CatalogScreen } from "../screens/tabs/CatalogScreen/CatalogScreen";
 import { ProfileScreen } from "../screens/tabs/ProfileScreen/ProfileScreen";
 import { RentalsScreen } from "../screens/tabs/RentalsScreen/RentalsScreen";
@@ -164,6 +165,11 @@ export function AppNavigator() {
           name="VerifyCode"
           component={VerifyCodeScreen}
           options={{ headerShown: false, presentation: "modal" }}
+        />
+        <RootStack.Screen
+          name="PersonalData"
+          component={PersonalDataScreen}
+          options={{ headerShown: false }}
         />
       </RootStack.Navigator>
 

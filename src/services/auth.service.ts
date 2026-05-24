@@ -6,11 +6,22 @@ export type AuthCredentials = {
   phone: string;
   password: string;
   code?: string;
+  fullName?: string;
 };
 
 export type User = {
   id: number;
   phone: string;
+  fullName: string;
+  photoUrl: string | null;
+  balance: number;
+  isVerified: boolean;
+};
+
+export type UpdateProfilePayload = {
+  fullName: string;
+  photoUrl?: string | null;
+  password?: string;
 };
 
 type TokenContainer = {
@@ -30,10 +41,18 @@ export type MeResponse = {
   user?: User;
   id?: number;
   phone?: string;
+  fullName?: string;
+  photoUrl?: string | null;
+  balance?: number;
+  isVerified?: boolean;
   data?: {
     user?: User;
     id?: number;
     phone?: string;
+    fullName?: string;
+    photoUrl?: string | null;
+    balance?: number;
+    isVerified?: boolean;
   };
 };
 
@@ -56,13 +75,24 @@ const normalizeUser = (payload: MeResponse): User => {
   const user = normalized.user;
 
   if (user?.id && user.phone) {
-    return user;
+    return {
+      id: user.id,
+      phone: user.phone,
+      fullName: user.fullName ?? "",
+      photoUrl: user.photoUrl ?? null,
+      balance: user.balance ?? 0,
+      isVerified: user.isVerified ?? false,
+    };
   }
 
   if (normalized.id && normalized.phone) {
     return {
       id: normalized.id,
       phone: normalized.phone,
+      fullName: normalized.fullName ?? "",
+      photoUrl: normalized.photoUrl ?? null,
+      balance: normalized.balance ?? 0,
+      isVerified: normalized.isVerified ?? false,
     };
   }
 
@@ -120,5 +150,14 @@ export const getCurrentUser = async () => {
     return normalizeUser(response.data);
   } catch (error) {
     throw new Error(getErrorMessage(error, "Сессия недействительна"));
+  }
+};
+
+export const updateProfile = async (payload: UpdateProfilePayload) => {
+  try {
+    const response = await api.put<MeResponse>("/auth/me", payload);
+    return normalizeUser(response.data);
+  } catch (error) {
+    throw new Error(getErrorMessage(error, "Не удалось сохранить профиль"));
   }
 };

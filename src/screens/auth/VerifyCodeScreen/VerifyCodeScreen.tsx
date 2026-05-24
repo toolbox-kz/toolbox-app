@@ -89,6 +89,7 @@ export function VerifyCodeScreen({ navigation, route }: Props) {
         phone: route.params.phone,
         password: route.params.password,
         code: normalizedCode,
+        fullName: route.params.fullName,
       };
 
       if (route.params.mode === "register") {
