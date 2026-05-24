@@ -23,7 +23,7 @@ export function ScreenContainer({
 }: ScreenContainerProps) {
   const content = scrollable ? (
     <ScrollView
-      automaticallyAdjustKeyboardInsets
+      automaticallyAdjustKeyboardInsets={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
       contentContainerStyle={[styles.scrollContent, contentStyle]}
